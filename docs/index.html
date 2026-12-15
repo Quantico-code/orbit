@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit — your Linux GPU machines, one local tab</title>
+<meta name="description" content="Orbit is a macOS-first local dashboard for Linux GPU machines. Use SSH, RunPod or a demo machine: desktop, terminal, files, scripts, apps, secrets, data and Kaggle runs.">
+<style>
+  :root {
+    --bg: #070b12;
+    --panel: #0d1420;
+    --panel-2: #111a29;
+    --line: #1d2a3e;
+    --text: #e8eef7;
+    --muted: #8b9bb4;
+    --blue: #58a6ff;
+    --green: #3fd68c;
+    --violet: #a371f7;
+    --amber: #f5a524;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(900px 520px at 78% -8%, rgba(88, 166, 255, .18), transparent 62%),
+      radial-gradient(700px 500px at 8% 12%, rgba(163, 113, 247, .12), transparent 60%),
+      var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+  header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 22px 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
+  .brand:hover { text-decoration: none; }
+  .ring {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 3px solid var(--blue); position: relative; display: inline-block;
+  }
+  .ring::after {
+    content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green); right: -5px; top: -3px; box-shadow: 0 0 12px var(--green);
+  }
+  nav { margin-left: auto; display: flex; align-items: center; gap: 20px; font-size: 14px; }
+  nav a { color: var(--muted); }
+  nav a:hover { color: var(--text); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 15px;
+    border: 1px solid var(--line); color: var(--text); background: var(--panel-2);
+    transition: .15s ease;
+  }
+  .btn:hover { text-decoration: none; border-color: #33496a; transform: translateY(-1px); }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #06101f; }
+  .btn.primary:hover { background: #7cb9ff; }
+  .btn.big { padding: 14px 22px; font-size: 16px; }
+  .hero { padding: 54px 0 34px; display: grid; grid-template-columns: 1.02fr .98fr; gap: 48px; align-items: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--blue);
+    border: 1px solid rgba(88,166,255,.3); background: rgba(88,166,255,.08);
+    padding: 6px 11px; border-radius: 999px; margin-bottom: 20px;
+  }
+  .eyebrow span { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  h1 { font-size: clamp(40px, 5vw, 62px); line-height: 1.04; letter-spacing: -.045em; margin: 0 0 20px; }
+  h1 em { font-style: normal; color: var(--blue); }
+  .lead { font-size: 18px; color: #b6c3d6; max-width: 560px; margin: 0 0 28px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 20px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 18px; color: var(--muted); font-size: 13px; }
+  .meta span::before { content: "✓"; color: var(--green); margin-right: 6px; font-weight: 700; }
+  .term {
+    background: #050910; border: 1px solid var(--line); border-radius: 14px;
+    overflow: hidden; font-size: 12px; line-height: 1.65; box-shadow: 0 24px 70px rgba(0,0,0,.45);
+  }
+  .term-bar { display: flex; align-items: center; gap: 6px; padding: 10px 13px; background: #0c1320; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #253247; }
+  .dot.r { background: #f0576b; } .dot.y { background: #f5a524; } .dot.g { background: #3fd68c; }
+  .term-bar span { margin-left: 8px; }
+  .term pre { margin: 0; padding: 18px; overflow-x: auto; color: #c8d6e8; }
+  .term .c { color: #5d7089; } .term .g { color: var(--green); } .term .b { color: var(--blue); } .term .v { color: #c9a4ff; } .term .a { color: var(--amber); }
+  .window {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 30px 90px rgba(0,0,0,.5);
+  }
+  .window-bar { display: flex; align-items: center; gap: 6px; padding: 11px 13px; border-bottom: 1px solid var(--line); background: #0b111c; }
+  .window-bar span { margin: 0 auto; font-size: 11px; color: var(--muted); background: #0f1826; border: 1px solid var(--line); border-radius: 6px; padding: 2px 28px; }
+  .app { display: grid; grid-template-columns: 148px 1fr; min-height: 326px; }
+  .side { border-right: 1px solid var(--line); padding: 14px 11px; background: #0a111d; font-size: 11px; }
+  .side b { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 14px; }
+  .side b i { width: 13px; height: 13px; border: 2px solid var(--blue); border-radius: 50%; display: inline-block; }
+  .side .m { padding: 7px 8px; border-radius: 7px; background: #101c2d; border: 1px solid #22344e; margin-bottom: 8px; color: #d6e0ee; }
+  .side .m small { display: block; color: var(--green); font-size: 10px; margin-top: 2px; }
+  .side .n { color: var(--muted); padding: 4px 8px; }
+  .main { padding: 15px 16px; }
+  .main-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
+  .main-top strong { font-size: 13px; }
+  .pill { font-size: 9px; color: var(--green); background: rgba(63,214,140,.1); border: 1px solid rgba(63,214,140,.3); border-radius: 999px; padding: 2px 7px; }
+  .tabs { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 13px; }
+  .tabs span { font-size: 9px; color: var(--muted); padding: 4px 7px; border-radius: 5px; }
+  .tabs span.on { background: #16273d; color: var(--text); }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 11px; }
+  .card { background: #0a1320; border: 1px solid var(--line); border-radius: 8px; padding: 9px; }
+  .card small { display: block; color: var(--muted); font-size: 8px; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; }
+  .card strong { font-size: 15px; }
+  .card .bar { height: 3px; background: #1a2940; border-radius: 99px; margin-top: 7px; overflow: hidden; }
+  .card .bar i { display: block; height: 100%; width: 62%; background: var(--blue); border-radius: 99px; }
+  .card:nth-child(2) .bar i { width: 38%; background: var(--green); }
+  .card:nth-child(3) .bar i { width: 71%; background: var(--violet); }
+  .log { background: #060b12; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: 9px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; color: #93a8c2; }
+  .log b { color: var(--green); font-weight: 500; }
+  .section { padding: 56px 0; }
+  .section h2 { font-size: clamp(26px, 3vw, 36px); letter-spacing: -.03em; margin: 0 0 10px; }
+  .section p.sub { color: var(--muted); max-width: 620px; margin: 0 0 28px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .feature { background: linear-gradient(180deg, #0f1725, #0b121d); border: 1px solid var(--line); border-radius: 13px; padding: 20px; }
+  .feature .ico { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; background: rgba(88,166,255,.1); border: 1px solid rgba(88,166,255,.22); color: var(--blue); font-size: 17px; margin-bottom: 12px; }
+  .feature h3 { font-size: 16px; margin: 0 0 6px; }
+  .feature p { margin: 0; color: var(--muted); font-size: 14px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; counter-reset: step; }
+  .step { border: 1px solid var(--line); border-radius: 13px; padding: 20px; background: var(--panel); }
+  .step::before { counter-increment: step; content: "0" counter(step); display: block; color: var(--blue); font: 700 12px ui-monospace, monospace; letter-spacing: .08em; margin-bottom: 10px; }
+  .step h3 { margin: 0 0 6px; font-size: 16px; }
+  .step p { margin: 0; color: var(--muted); font-size: 14px; }
+  .step code { color: #cfe0f5; background: #060b12; border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font-size: 12px; }
+  .quote { border: 1px solid rgba(163,113,247,.28); background: linear-gradient(135deg, rgba(163,113,247,.11), rgba(88,166,255,.06)); border-radius: 16px; padding: 28px 30px; }
+  .quote .tag { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: #c9a4ff; font-weight: 700; margin-bottom: 10px; }
+  .quote p { font-size: 21px; line-height: 1.45; margin: 0 0 10px; letter-spacing: -.015em; }
+  .quote small { color: var(--muted); font-size: 13px; }
+  footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  footer .right { margin-left: auto; display: flex; gap: 18px; }
+  @media (max-width: 880px) {
+    .hero { grid-template-columns: 1fr; gap: 32px; padding-top: 32px; }
+    .grid, .steps { grid-template-columns: 1fr 1fr; }
+    nav a.hide { display: none; }
+  }
+  @media (max-width: 600px) {
+    nav { gap: 12px; } nav .btn { padding: 8px 12px; font-size: 13px; }
+    .grid, .steps { grid-template-columns: 1fr; }
+    .app { grid-template-columns: 1fr; } .side { display: none; }
+    .hero { padding-top: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#top"><span class="ring" aria-hidden="true"></span> Orbit</a>
+    <nav aria-label="Main">
+      <a href="#features" class="hide">Features</a>
+      <a href="#start" class="hide">Get started</a>
+      <a href="https://github.com/Quantico-code/orbit" class="btn">View on GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><span></span> macOS · local-first · open source</div>
+        <h1>Your Linux GPU machines, <em>one local tab.</em></h1>
+        <p class="lead">Orbit is a private control room for Linux machines you already use. Connect over SSH, rent a RunPod GPU, or try a demo machine. Open a desktop, terminal, files, scripts, secrets, data and Kaggle runs without leaving <code>127.0.0.1</code>.</p>
+        <div class="cta-row">
+          <a class="btn primary big" href="https://github.com/Quantico-code/orbit#install-and-run">Get Orbit</a>
+          <a class="btn big" href="#features">See what it does</a>
+        </div>
+        <div class="meta">
+          <span>No public tunnels</span>
+          <span>No browser automation</span>
+          <span>No Xcode needed</span>
+        </div>
+      </div>
+
+      <div class="window" aria-label="Preview of the Orbit dashboard">
+        <div class="window-bar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span>127.0.0.1:8766</span></div>
+        <div class="app">
+          <aside class="side">
+            <b><i></i> Orbit</b>
+            <div class="m">Demo machine<small>● Ready</small></div>
+            <div class="n">▤ Notebooks</div>
+            <div class="n">▣ Data</div>
+            <div class="n">✱ Secrets</div>
+            <div class="n">⚙ Settings</div>
+          </aside>
+          <div class="main">
+            <div class="main-top"><strong>Demo machine</strong><span class="pill">Ready</span></div>
+            <div class="tabs"><span class="on">Overview</span><span>Desktop</span><span>Terminal</span><span>Files</span><span>Scripts</span><span>Monitor</span></div>
+            <div class="cards">
+              <div class="card"><small>CPU</small><strong>4 cores</strong><div class="bar"><i></i></div></div>
+              <div class="card"><small>RAM</small><strong>3.9 / 8 GB</strong><div class="bar"><i></i></div></div>
+              <div class="card"><small>Disk</small><strong>99.8 / 112 GB</strong><div class="bar"><i></i></div></div>
+            </div>
+            <div class="log">
+              <b>✓ agent connected</b> · loopback only<br>
+              ✓ SSH key ready &nbsp; ✓ encrypted secrets loaded<br>
+              ✓ inputs attached &nbsp;&nbsp; ✓ work folder synced<br>
+              <span style="color:#f5a524">●</span> $0.00/hr &nbsp;·&nbsp; Demo provider (local)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <h2>Everything in one place.</h2>
+      <p class="sub">Built for people who work on remote Linux machines all day and want fewer tabs, fewer copied commands and fewer leaked keys.</p>
+      <div class="grid">
+        <div class="feature"><div class="ico">▣</div><h3>SSH, RunPod or demo</h3><p>Bring your own Linux machine over SSH, rent a GPU by the hour on RunPod, or run a local demo machine with no account.</p></div>
+        <div class="feature"><div class="ico">▤</div><h3>Desktop in a tab</h3><p>Install XFCE, TigerVNC and noVNC on an Ubuntu/Debian machine. Use the desktop inside Orbit with no open port or public tunnel.</p></div>
+        <div class="feature"><div class="ico">▶</div><h3>Terminal, files and scripts</h3><p>A real terminal per tab, a file browser with previews, and a Python script library with live output and background jobs.</p></div>
+        <div class="feature"><div class="ico">✱</div><h3>Encrypted secrets</h3><p>Keep tokens encrypted at rest, attach them to machines or groups, mask them in logs, and push updates when you choose.</p></div>
+        <div class="feature"><div class="ico">◈</div><h3>Data as Inputs</h3><p>Keep a local library of files and folders. Attach them to machines as read-only Inputs and keep copies in sync.</p></div>
+        <div class="feature"><div class="ico">◉</div><h3>Kaggle runs and Colab links</h3><p>Start Kaggle notebook runs through the official Kaggle CLI, watch status, download outputs, and keep Colab links in one list.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="start">
+      <h2>Start in three steps.</h2>
+      <p class="sub">Orbit runs on macOS 12 or newer with Python 3.11. Everything it stores stays in <code>~/Library/Application Support/Orbit/</code>.</p>
+      <div class="steps">
+        <div class="step"><h3>Clone and install</h3><p><code>git clone https://github.com/Quantico-code/orbit.git</code> then install <code>requirements.txt</code> into <code>.venv</code>.</p></div>
+        <div class="step"><h3>Run locally</h3><p>Start <code>./run.sh</code>. Orbit opens at <code>http://127.0.0.1:8766</code> and never binds to a public interface.</p></div>
+        <div class="step"><h3>Try a machine</h3><p>Press <strong>Try a demo machine</strong> for a local tour, or add your SSH or RunPod machine with your own credentials.</p></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="quote">
+        <div class="tag">Built with GPT-6.3 Astra</div>
+        <p>“GPT-6.3 Astra built the framework of Orbit — the FastAPI backend, the remote Linux agent and the local web UI.”</p>
+        <small>Orbit is open source on GitHub. The app runs locally; there is no hosted Orbit service and no public tunnel.</small>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Orbit · local-first Linux machine dashboard</span>
+    <div class="right">
+      <a href="https://github.com/Quantico-code/orbit">GitHub</a>
+      <a href="https://github.com/Quantico-code/orbit#readme">Docs</a>
+      <a href="https://www.producthunt.com/contests/gpt-6-3-astra-challenge">GPT-6.3 Astra Challenge</a>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

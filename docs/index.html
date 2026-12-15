@@ -6,6 +6,10 @@
 <title>Orbit — your Linux GPU machines, one local tab</title>
 <meta name="description" content="Orbit is a macOS-first local dashboard for Linux GPU machines. Use SSH, RunPod or a demo machine: desktop, terminal, files, scripts, apps, secrets, data and Kaggle runs.">
 <link rel="icon" type="image/png" href="logo-240.png">
+<meta property="og:title" content="Orbit — your Linux GPU machines, one local tab">
+<meta property="og:description" content="A macOS-first local dashboard for SSH, RunPod and demo Linux machines: desktop, terminal, files, scripts, secrets, data and Kaggle runs. No public tunnels.">
+<meta property="og:url" content="https://quantico-code.github.io/orbit/">
+<meta property="og:type" content="website">
 <meta property="og:image" content="https://quantico-code.github.io/orbit/gallery-1.png">
 <style>
   :root {
@@ -17,8 +21,6 @@
     --muted: #8b9bb4;
     --blue: #58a6ff;
     --green: #3fd68c;
-    --violet: #a371f7;
-    --amber: #f5a524;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -40,19 +42,11 @@
     display: flex; align-items: center; gap: 14px;
     padding: 22px 0;
   }
-    .brand {
+  .brand {
     display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; font-size: 20px; letter-spacing: -.02em;
   }
   .brand img { width: 28px; height: 28px; border-radius: 7px; display: block; }
   .brand:hover { text-decoration: none; }
-  .ring {
-    width: 22px; height: 22px; border-radius: 50%;
-    border: 3px solid var(--blue); position: relative; display: inline-block;
-  }
-  .ring::after {
-    content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%;
-    background: var(--green); right: -5px; top: -3px; box-shadow: 0 0 12px var(--green);
-  }
   nav { margin-left: auto; display: flex; align-items: center; gap: 20px; font-size: 14px; }
   nav a { color: var(--muted); }
   nav a:hover { color: var(--text); }
@@ -80,47 +74,11 @@
   .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 20px; }
   .meta { display: flex; flex-wrap: wrap; gap: 18px; color: var(--muted); font-size: 13px; }
   .meta span::before { content: "✓"; color: var(--green); margin-right: 6px; font-weight: 700; }
-  .term {
-    background: #050910; border: 1px solid var(--line); border-radius: 14px;
-    overflow: hidden; font-size: 12px; line-height: 1.65; box-shadow: 0 24px 70px rgba(0,0,0,.45);
-  }
-  .term-bar { display: flex; align-items: center; gap: 6px; padding: 10px 13px; background: #0c1320; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: #253247; }
-  .dot.r { background: #f0576b; } .dot.y { background: #f5a524; } .dot.g { background: #3fd68c; }
-  .term-bar span { margin-left: 8px; }
-  .term pre { margin: 0; padding: 18px; overflow-x: auto; color: #c8d6e8; }
-  .term .c { color: #5d7089; } .term .g { color: var(--green); } .term .b { color: var(--blue); } .term .v { color: #c9a4ff; } .term .a { color: var(--amber); }
   .window {
     background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
     box-shadow: 0 30px 90px rgba(0,0,0,.5);
   }
   img.window.shot { display: block; width: 100%; height: auto; }
-  .window-bar { display: flex; align-items: center; gap: 6px; padding: 11px 13px; border-bottom: 1px solid var(--line); background: #0b111c; }
-  .window-bar span { margin: 0 auto; font-size: 11px; color: var(--muted); background: #0f1826; border: 1px solid var(--line); border-radius: 6px; padding: 2px 28px; }
-  .app { display: grid; grid-template-columns: 148px 1fr; min-height: 326px; }
-  .side { border-right: 1px solid var(--line); padding: 14px 11px; background: #0a111d; font-size: 11px; }
-  .side b { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 14px; }
-  .side b i { width: 13px; height: 13px; border: 2px solid var(--blue); border-radius: 50%; display: inline-block; }
-  .side .m { padding: 7px 8px; border-radius: 7px; background: #101c2d; border: 1px solid #22344e; margin-bottom: 8px; color: #d6e0ee; }
-  .side .m small { display: block; color: var(--green); font-size: 10px; margin-top: 2px; }
-  .side .n { color: var(--muted); padding: 4px 8px; }
-  .main { padding: 15px 16px; }
-  .main-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
-  .main-top strong { font-size: 13px; }
-  .pill { font-size: 9px; color: var(--green); background: rgba(63,214,140,.1); border: 1px solid rgba(63,214,140,.3); border-radius: 999px; padding: 2px 7px; }
-  .tabs { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 13px; }
-  .tabs span { font-size: 9px; color: var(--muted); padding: 4px 7px; border-radius: 5px; }
-  .tabs span.on { background: #16273d; color: var(--text); }
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 11px; }
-  .card { background: #0a1320; border: 1px solid var(--line); border-radius: 8px; padding: 9px; }
-  .card small { display: block; color: var(--muted); font-size: 8px; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; }
-  .card strong { font-size: 15px; }
-  .card .bar { height: 3px; background: #1a2940; border-radius: 99px; margin-top: 7px; overflow: hidden; }
-  .card .bar i { display: block; height: 100%; width: 62%; background: var(--blue); border-radius: 99px; }
-  .card:nth-child(2) .bar i { width: 38%; background: var(--green); }
-  .card:nth-child(3) .bar i { width: 71%; background: var(--violet); }
-  .log { background: #060b12; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: 9px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; color: #93a8c2; }
-  .log b { color: var(--green); font-weight: 500; }
   .section { padding: 56px 0; }
   .section h2 { font-size: clamp(26px, 3vw, 36px); letter-spacing: -.03em; margin: 0 0 10px; }
   .section p.sub { color: var(--muted); max-width: 620px; margin: 0 0 28px; }
@@ -149,7 +107,6 @@
   @media (max-width: 600px) {
     nav { gap: 12px; } nav .btn { padding: 8px 12px; font-size: 13px; }
     .grid, .steps { grid-template-columns: 1fr; }
-    .app { grid-template-columns: 1fr; } .side { display: none; }
     .hero { padding-top: 22px; }
   }
 </style>
@@ -182,7 +139,7 @@
         </div>
       </div>
 
-      <img class="window shot" src="gallery-1.png" alt="Orbit dashboard showing a ready demo machine with GPU, CPU, RAM and disk cards" width="1280" height="720">
+      <img class="window shot" src="gallery-1.png" alt="Orbit dashboard showing a ready demo machine with GPU, CPU, RAM and disk cards" width="1270" height="760">
     </section>
 
     <section class="section" id="features">
@@ -222,6 +179,7 @@
     <div class="right">
       <a href="https://github.com/Quantico-code/orbit">GitHub</a>
       <a href="https://github.com/Quantico-code/orbit#readme">Docs</a>
+      <a href="https://github.com/Quantico-code/orbit/blob/main/LICENSE">MIT License</a>
       <a href="https://www.producthunt.com/contests/gpt-6-3-astra-challenge">GPT-6.3 Astra Challenge</a>
     </div>
   </footer>

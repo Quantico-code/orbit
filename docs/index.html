@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orbit — your Linux GPU machines, one local tab</title>
 <meta name="description" content="Orbit is a macOS-first local dashboard for Linux GPU machines. Use SSH, RunPod or a demo machine: desktop, terminal, files, scripts, apps, secrets, data and Kaggle runs.">
+<link rel="icon" type="image/png" href="logo-240.png">
+<meta property="og:image" content="https://quantico-code.github.io/orbit/gallery-1.png">
 <style>
   :root {
     --bg: #070b12;
@@ -38,7 +40,10 @@
     display: flex; align-items: center; gap: 14px;
     padding: 22px 0;
   }
-  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
+    .brand {
+    display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; font-size: 20px; letter-spacing: -.02em;
+  }
+  .brand img { width: 28px; height: 28px; border-radius: 7px; display: block; }
   .brand:hover { text-decoration: none; }
   .ring {
     width: 22px; height: 22px; border-radius: 50%;
@@ -89,6 +94,7 @@
     background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
     box-shadow: 0 30px 90px rgba(0,0,0,.5);
   }
+  img.window.shot { display: block; width: 100%; height: auto; }
   .window-bar { display: flex; align-items: center; gap: 6px; padding: 11px 13px; border-bottom: 1px solid var(--line); background: #0b111c; }
   .window-bar span { margin: 0 auto; font-size: 11px; color: var(--muted); background: #0f1826; border: 1px solid var(--line); border-radius: 6px; padding: 2px 28px; }
   .app { display: grid; grid-template-columns: 148px 1fr; min-height: 326px; }
@@ -151,7 +157,7 @@
 <body>
 <div class="wrap">
   <header>
-    <a class="brand" href="#top"><span class="ring" aria-hidden="true"></span> Orbit</a>
+    <a class="brand" href="#top"><img src="logo-240.png" alt=""> Orbit</a>
     <nav aria-label="Main">
       <a href="#features" class="hide">Features</a>
       <a href="#start" class="hide">Get started</a>
@@ -176,34 +182,7 @@
         </div>
       </div>
 
-      <div class="window" aria-label="Preview of the Orbit dashboard">
-        <div class="window-bar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span>127.0.0.1:8766</span></div>
-        <div class="app">
-          <aside class="side">
-            <b><i></i> Orbit</b>
-            <div class="m">Demo machine<small>● Ready</small></div>
-            <div class="n">▤ Notebooks</div>
-            <div class="n">▣ Data</div>
-            <div class="n">✱ Secrets</div>
-            <div class="n">⚙ Settings</div>
-          </aside>
-          <div class="main">
-            <div class="main-top"><strong>Demo machine</strong><span class="pill">Ready</span></div>
-            <div class="tabs"><span class="on">Overview</span><span>Desktop</span><span>Terminal</span><span>Files</span><span>Scripts</span><span>Monitor</span></div>
-            <div class="cards">
-              <div class="card"><small>CPU</small><strong>4 cores</strong><div class="bar"><i></i></div></div>
-              <div class="card"><small>RAM</small><strong>3.9 / 8 GB</strong><div class="bar"><i></i></div></div>
-              <div class="card"><small>Disk</small><strong>99.8 / 112 GB</strong><div class="bar"><i></i></div></div>
-            </div>
-            <div class="log">
-              <b>✓ agent connected</b> · loopback only<br>
-              ✓ SSH key ready &nbsp; ✓ encrypted secrets loaded<br>
-              ✓ inputs attached &nbsp;&nbsp; ✓ work folder synced<br>
-              <span style="color:#f5a524">●</span> $0.00/hr &nbsp;·&nbsp; Demo provider (local)
-            </div>
-          </div>
-        </div>
-      </div>
+      <img class="window shot" src="gallery-1.png" alt="Orbit dashboard showing a ready demo machine with GPU, CPU, RAM and disk cards" width="1280" height="720">
     </section>
 
     <section class="section" id="features">
